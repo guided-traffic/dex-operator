@@ -71,6 +71,14 @@ GitHub release with generated notes and commits the coverage badge as
 behaviour change an operator must act on goes into the commit body, so it reaches the release
 notes.
 
+[package.json](../../package.json) pins semantic-release, `@semantic-release/git`,
+`@semantic-release/github` and the `conventional-changelog-conventionalcommits` preset, and
+deliberately not `@semantic-release/commit-analyzer` or `@semantic-release/release-notes-generator`:
+semantic-release 26 ships both, built on `conventional-changelog-writer` 9, which the preset needs
+from v10 on. semantic-release loads plugins from the project root first, so a root pin of either
+would shadow the bundled version, pull writer 8 back in and fail `generateNotes` with `Missing
+helper`. `npm ls conventional-changelog-writer --all` shows a single version.
+
 ## Release Docker & Helm — [build.yml](../../.github/workflows/build.yml)
 
 On `release: published`:
@@ -91,9 +99,6 @@ for GitHub Actions. Most updates use GitHub's auto-merge, which waits for the re
 **npm** (semantic-release and its plugins) minor and patch updates are merged by Renovate itself
 (`platformAutomerge: false`), at its next run after every check is green: the check that exercises
 them, `release-toolchain`, is not required, so GitHub's auto-merge would not wait for it.
-`conventional-changelog-conventionalcommits` is held at v9 (major updates disabled in
-`renovate.json`): with v10, `@semantic-release/release-notes-generator` silently drops all commits
-and the release notes come out empty.
 
 **Node** (`.nvmrc`) majors wait for review; `release-toolchain` shows on the pull request whether the
 new major starts on the runners.
