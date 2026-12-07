@@ -114,6 +114,12 @@ test-e2e-helm: build ## Run Helm migration E2E test (requires running Kind clust
 	@echo "Running Helm migration E2E test..."
 	MANAGER_BINARY=./bin/manager $(GOTEST) -v -tags=e2e,e2e_helm -count=1 -timeout=10m -run TestE2E_Migrate ./test/e2e/...
 
+.PHONY: test-release-tooling
+test-release-tooling: ## Verify the semantic-release plugins render release notes (needs Node from .nvmrc, no cluster).
+	@echo "Checking the semantic-release dependency set renders release notes..."
+	npm ci --ignore-scripts --no-audit --no-fund
+	node hack/verify-release-tooling.mjs
+
 .PHONY: kind-create
 kind-create: ## Create a Kind cluster for local testing.
 	@echo "Creating Kind cluster..."

@@ -18,6 +18,7 @@ or the generators directly. `make help` lists every target. What each test tier 
 | `make test-integration` / `make test-integration-coverage` | the envtest suite in `test/integration/` (build tag `integration`); a real API server, CEL enforced |
 | `make test-e2e` | the e2e suite against a running Kind cluster with the operator installed (build tag `e2e`) |
 | `make test-e2e-helm` | meant for a Helm migration e2e test (`TestE2E_Migrate`, tags `e2e,e2e_helm`); that test does not exist, so the target runs nothing ([testing.md](testing.md#e2e-kind)) |
+| `make test-release-tooling` | `npm ci`, then [hack/verify-release-tooling.mjs](../../hack/verify-release-tooling.mjs): the semantic-release analyzer and notes generator, loaded the way the release job loads them, must classify and render a synthetic commit set (needs Node from `.nvmrc`, no cluster; [ci-and-release.md](ci-and-release.md#versioning)) |
 | `make e2e-local` | the whole loop: Kind cluster, image build, kubectl image pull, both loaded into Kind, Helm install with [test/e2e/helm-values.yaml](../../test/e2e/helm-values.yaml), `test-e2e`, teardown |
 | `make kind-create` / `kind-delete` / `kind-load` | the Kind cluster `dex-operator-test` by hand |
 | `make gosec` / `make vuln` | security static analysis (gosec at `GOSEC_VERSION`) / govulncheck (latest release) |

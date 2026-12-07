@@ -833,13 +833,15 @@ jobs:
         run: docker rmi dex-operator:scan-${{ github.sha }} || true
 
   # The semantic-release job runs on main only, so without this job a pull request that changes
-  # .nvmrc, package.json or the toolchain action is never run with Node or the release plugins
-  # before it merges. It prepares the same toolchain on a pull request, through the same action,
-  # and stops before anything is published: semantic-release ends a pull-request run before its
-  # first plugin step, --dry-run would stop it before publishing anyway, and the job holds no token
-  # that could write.
+  # .nvmrc, package.json, package-lock.json or the toolchain action is never run with Node or the
+  # release plugins before it merges. It prepares the same toolchain through the same action and
+  # stops before anything is published: semantic-release ends a pull-request run before its first
+  # plugin step, --dry-run would stop it before publishing anyway, and the job holds no token that
+  # could write. Because the dry run ends before the plugins run, the job then drives the analyzer
+  # and the notes generator itself (hack/verify-release-tooling.mjs), the step a plugin set whose
+  # versions drifted apart fails in. It runs on main as well, and semantic-release needs it, so a
+  # tree that cannot render release notes is not released.
   release-toolchain:
-    if: github.event_name == 'pull_request'
     name: Release Toolchain
     runs-on: self-hosted
     permissions:
@@ -853,12 +855,18 @@ jobs:
       - name: Prepare the semantic-release toolchain
         uses: ./.github/actions/semantic-release-toolchain
 
+      # Pull requests only: on main the dry run would go on to check push access and the GitHub
+      # token, which this job deliberately does not hold; the release job starts it there.
       - name: Start semantic-release without publishing
+        if: github.event_name == 'pull_request'
         run: npx semantic-release --dry-run
+
+      - name: Verify the release plugins render release notes
+        run: node hack/verify-release-tooling.mjs
 
   semantic-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [malware-scan, container-malware-scan, gosec, govulncheck, linter, cyclomatic-complexity, unit-tests, integration-tests, e2e-tests, coverage-report]
+    needs: [malware-scan, container-malware-scan, gosec, govulncheck, linter, cyclomatic-complexity, unit-tests, integration-tests, e2e-tests, coverage-report, release-toolchain]
     name: Semantic Release
     runs-on: self-hosted
     permissions:

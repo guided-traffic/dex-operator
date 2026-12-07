@@ -9,6 +9,10 @@
   ],
   "schedule": ["at any time"],
   "timezone": "Europe/Berlin",
+  "description": "constraints.npm: Renovate writes package-lock.json with npm 11, the major the Node.js of .nvmrc bundles and CI runs. Without it Renovate takes the newest npm, and npm 12 up to 12.2.3 refuses the registry tarball of every package with bundleDependencies (npm itself, which semantic-release 26 pulls in) with EALLOWREMOTE while it writes a lockfile (npm/cli#9800), so the PR arrives without its lockfile and npm ci fails. Move it with the Node.js update that bundles npm 12.",
+  "constraints": {
+    "npm": "^11"
+  },
   "labels": [
     "dependencies"
   ],

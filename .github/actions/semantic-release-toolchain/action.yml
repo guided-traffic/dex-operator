@@ -1,7 +1,8 @@
 # The semantic-release toolchain, prepared identically for its two callers in release.yml:
-# Release Toolchain on every pull request and Semantic Release on main. The pull-request job exists
-# to show that the release job will start, so whatever can drift between the two — the runtime
-# library, the Node version, the install command, the signature audit — lives here and nowhere else.
+# Release Toolchain on every pull request and on main, and Semantic Release on main. The
+# pull-request job exists to show that the release job will start, so whatever can drift between
+# the two — the runtime library, the Node version, the install command, the signature audit —
+# lives here and nowhere else.
 name: Semantic-release toolchain
 description: Install Node from .nvmrc and the semantic-release dependencies, and verify their signatures.
 
@@ -27,11 +28,14 @@ runs:
       with:
         node-version-file: .nvmrc
 
-    # No dependency of the toolchain has an install script, and in the release job the checkout
-    # holds a token that can push: a script added by a compromised update does not get to run.
+    # npm ci installs exactly the tree package-lock.json records, so a run installs what the last
+    # reviewed pull request tested; npm install would resolve the ranges anew on every run and a
+    # transitive release could change the release job's plugins without a commit. No dependency of
+    # the toolchain has an install script, and in the release job the checkout holds a token that
+    # can push: a script added by a compromised update does not get to run.
     - name: Install dependencies
       shell: bash
-      run: npm install --ignore-scripts
+      run: npm ci --ignore-scripts
 
     - name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
       shell: bash

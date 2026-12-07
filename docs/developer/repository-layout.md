@@ -31,7 +31,9 @@ The tree, annotated. What each file of the Go packages is responsible for is
 ├── test/
 │   ├── integration/                 # envtest suite (build tag `integration`)
 │   └── e2e/                         # Kind suite (build tag `e2e`), helm-values.yaml for the chart install
-├── hack/boilerplate.go.txt          # license header for generated code
+├── hack/
+│   ├── boilerplate.go.txt           # license header for generated code
+│   └── verify-release-tooling.mjs   # renders release notes with the release plugins (make test-release-tooling)
 ├── docs/
 │   ├── adr/                         # decisions
 │   ├── developer/                   # this directory
@@ -47,6 +49,7 @@ The tree, annotated. What each file of the Go packages is responsible for is
 ├── Containerfile                    # the manager image
 ├── .golangci.yml                    # linter configuration
 ├── .releaserc.json, package.json    # semantic-release and its plugins
+├── package-lock.json                # the exact plugin tree both Node jobs install with npm ci
 ├── .nvmrc                           # the Node major semantic-release runs on
 └── renovate.json                    # dependency updates
 ```
